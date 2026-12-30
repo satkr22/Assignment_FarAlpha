@@ -1,0 +1,61 @@
+========================================
+ Flask-MongoDB Kubernetes Test Suite
+========================================
+
+[TEST 1] Kubernetes resources
+NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/flask   5/5     5            5           33m
+
+NAME                       READY   AGE
+statefulset.apps/mongodb   1/1     40m
+
+NAME                        READY   STATUS    RESTARTS   AGE
+pod/flask-56f97c46b-6v4kd   1/1     Running   0          30s
+pod/flask-56f97c46b-d8ml7   1/1     Running   0          33m
+pod/flask-56f97c46b-fv8mh   1/1     Running   0          5m58s
+pod/flask-56f97c46b-hnpqr   1/1     Running   0          12m
+pod/flask-56f97c46b-njc7p   1/1     Running   0          5m58s
+pod/mongodb-0               1/1     Running   0          39s
+
+NAME                       TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE
+service/flask              NodePort    10.101.214.182   <none>        5000:30080/TCP   33m
+service/kubernetes         ClusterIP   10.96.0.1        <none>        443/TCP          109m
+service/mongodb            ClusterIP   10.99.143.34     <none>        27017/TCP        40m
+service/mongodb-headless   ClusterIP   None             <none>        27017/TCP        40m
+
+NAME                                STATUS   VOLUME       CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/mongodb-pvc   Bound    mongodb-pv   2Gi        RWO                           <unset>                 45m
+
+NAME                                            REFERENCE          TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/flask-hpa   Deployment/flask   cpu: 1%/70%   2         5         5          31m
+deployment "flask" successfully rolled out
+partitioned roll out complete: 1 new pods have been updated...
+[PASS] Application workloads are ready
+
+[TEST 2] Flask API operations
+Data inserted: test-1798610452
+Test record retrieved: test-1798610452
+[PASS] GET /, POST /data and GET /data
+
+[TEST 3] Kubernetes DNS resolution
+Resolved IP: 10.99.143.34
+Service IP:  10.99.143.34
+[PASS] MongoDB DNS resolution
+
+[TEST 4] MongoDB authentication
+MongoServerError: Command find requires authentication
+command terminated with exit code 1
+[PASS] Unauthenticated access denied
+
+[TEST 5] MongoDB data persistence
+Deleting MongoDB pod...
+pod "mongodb-0" deleted from default namespace
+pod/mongodb-0 condition met
+pod/mongodb-0 condition met
+MongoDB pod recreated
+Test record retrieved: test-1798610452
+[PASS] Data survived MongoDB pod restart
+
+[TEST 6] Flask pod self-healing
+Deleting pod: flask-56f97c46b-6v4kd
+pod "flask-56f97c46b-6v4kd" deleted from default namespace
