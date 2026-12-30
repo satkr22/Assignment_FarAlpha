@@ -42,8 +42,8 @@ Build and publish the Flask image:
 ```bash
 docker build -t flask-mongodb:1.0 .
 docker login
-docker tag flask-mongodb:1.0 satkr22/flask-mongodb:1.0
-docker push satkr22/flask-mongodb:1.0
+docker tag flask-mongodb:1.0 YOUR_USERNAME/flask-mongodb:1.0
+docker push YOUR_USERNAME/flask-mongodb:1.0
 ```
 
 The Dockerfile installs the Python dependencies and starts Flask on port 5000. The published image can also be pulled directly.
